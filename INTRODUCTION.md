@@ -304,9 +304,7 @@ Generated packages have their own version, initially `0.0.1` in `methods/<packag
 
 ## Development checks
 
-CI runs only when you start it manually. Pushes and pull requests do not start tests, and there is no scheduled run.
-
-To check the latest pushed versions of both templates, run this command from the repository root with the GitHub CLI.
+To test the latest pushed versions of both templates, start CI manually from the repository root using the GitHub CLI.
 
 ```bash
 gh workflow run integration.yml --ref main
