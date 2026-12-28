@@ -1,21 +1,7 @@
 name: Project integration tests
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '0 9 * * 1'
-  workflow_call:
-    inputs:
-      template_branch:
-        required: true
-        type: string
-      template_ref:
-        required: true
-        type: string
 
 jobs:
   integration:
@@ -37,14 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.template_branch != '' && 'main' || github.sha }}
+          # The test suite exports both templates from their origin refs.
           fetch-depth: 0
-      - name: Check out the triggering template commit
-        if: inputs.template_branch != ''
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.template_ref }}
-          path: .ci-template
+      - name: Show template commits
+        run: >-
+          git branch --remotes --verbose --no-abbrev --list
+          origin/imrad_project_cookiecutter origin/installable_imrad_project_cookiecutter
       - name: Install target Python
         id: target
         uses: actions/setup-python@v7
@@ -56,40 +40,6 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: tests/requirements.txt
-      - name: Export exact template sources
-        env:
-          TEMPLATE_BRANCH: ${{ inputs.template_branch }}
-        shell: python
-        run: |
-          import os
-          from pathlib import Path
-          import subprocess
-          import tarfile
-
-          branches = ("installable_imrad_project_cookiecutter", "imrad_project_cookiecutter")
-          triggering_branch = os.environ["TEMPLATE_BRANCH"]
-          if triggering_branch and triggering_branch not in branches:
-              raise ValueError(f"Unknown template branch: {triggering_branch}")
-          subprocess.run([
-              "git", "fetch", "origin",
-              *(f"{branch}:refs/remotes/origin/{branch}" for branch in branches),
-          ], check=True)
-          sources = Path(os.environ["RUNNER_TEMP"]) / "project-test-sources"
-          sources.mkdir()
-          for branch in branches:
-              checkout = ".ci-template" if branch == triggering_branch else "."
-              ref = "HEAD" if branch == triggering_branch else f"refs/remotes/origin/{branch}"
-              subprocess.run(["git", "-C", checkout, "rev-parse", ref], check=True)
-              archive = sources.parent / f"{branch}.tar"
-              subprocess.run([
-                  "git", "-C", checkout, "archive", "--output", str(archive), ref,
-              ], check=True)
-              target = sources / branch
-              target.mkdir()
-              with tarfile.open(archive) as stream:
-                  stream.extractall(target, filter="data")
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
-              stream.write(f"PROJECT_TEST_SOURCES={sources}\n")
       - run: python -m pip install -r tests/requirements.txt
       - run: python -m pytest -v tests
         env:

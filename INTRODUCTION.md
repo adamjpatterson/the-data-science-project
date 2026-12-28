@@ -304,7 +304,15 @@ Generated packages have their own version, initially `0.0.1` in `methods/<packag
 
 ## Development checks
 
-See [the integration test instructions](https://github.com/adamjpatterson/the-data-science-project/blob/main/tests/README.md) for testing both Cookiecutter templates across the project branches.
+CI runs only when you start it manually. Pushes and pull requests do not start tests, and there is no scheduled run.
+
+To check the latest pushed versions of both templates, run this command from the repository root with the GitHub CLI.
+
+```bash
+gh workflow run integration.yml --ref main
+```
+
+You can also open [Project integration tests](https://github.com/adamjpatterson/the-data-science-project/actions/workflows/integration.yml) on GitHub and select **Run workflow** on `main`. See the [integration test guide](https://github.com/adamjpatterson/the-data-science-project/blob/main/tests/README.md#run-ci-manually) for checking results and testing local changes.
 
 ## Other solutions
 

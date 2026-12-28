@@ -1,12 +1,32 @@
 # Integration tests
 
-CI checks both templates on pushes and pull requests to their development
-branches and `main`. It also runs weekly and can be started manually on `main`.
-It renders projects, executes notebooks, verifies editable imports and source-layout
-paths, and checks that package archives include the package version module
-and exclude study files. Tests also cover
-custom names, metadata escaping, optional `AGENTS.md` guidance, and running
-the installable project without the optional `utils.py` module.
+## Run CI manually
+
+CI has no schedule and does not run on pushes or pull requests. The manual
+workflow uses the tests on `main` and the latest pushed versions of both
+templates. Push any changes you want to include before starting a run.
+For unpushed changes, use the local test instructions below.
+
+Start the workflow on `main` from the repository root with the GitHub CLI.
+
+```bash
+gh workflow run integration.yml --ref main
+```
+
+To start the same run in GitHub, open **Actions → Project integration tests**,
+choose **Run workflow**, select `main`, and click **Run workflow**.
+
+Open the run under [Project integration tests](https://github.com/adamjpatterson/the-data-science-project/actions/workflows/integration.yml)
+and check that all six jobs pass. Expand **Show template commits** in each
+job to see which commits it checked out from the two template branches.
+
+## What the suite checks
+
+The suite renders both templates, executes notebooks, and verifies editable
+imports and source-layout paths. It checks that package archives include
+the package version module and exclude study files. Tests also cover custom
+names, metadata escaping, optional `AGENTS.md` guidance, and running the
+installable project without the optional `utils.py` module.
 
 The test runner uses Python 3.11; generated projects are built, installed, and
 executed in fresh environments using Python 3.8, 3.11, 3.13, and 3.14 on Ubuntu
@@ -81,11 +101,6 @@ A push from `main` does not push the template branches. For coordinated changes:
 ```bash
 git push origin main installable_imrad_project_cookiecutter imrad_project_cookiecutter
 ```
-
-Template branches call the shared workflow on `main`. Their runs test the
-triggering event's exact commit and the current other template branch, logging
-both source commit IDs. Push shared workflow changes to `main` before updating
-its callers on the template branches.
 
 </details>
 
