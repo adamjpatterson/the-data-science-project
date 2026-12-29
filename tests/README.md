@@ -5,7 +5,8 @@
 CI has no schedule and does not run on pushes or pull requests. The manual
 workflow uses the tests on `main` and the latest pushed versions of both
 templates. Push any changes you want to include before starting a run.
-For unpushed changes, use the local test instructions below.
+For unpushed template changes, use `PROJECT_TEST_SOURCES` as described
+under **Test local template changes** below.
 
 Start the workflow on `main` from the repository root with the GitHub CLI.
 
@@ -56,9 +57,10 @@ python -m venv $testEnv
 & "$testEnv\Scripts\python.exe" -m pytest -v tests
 ```
 
-Tests use local `origin/*` refs for the two template branches, falling back to
-local branches if a remote ref is absent. Run `git fetch origin` first to test
-the latest remote commits.
+By default, pytest uses the local `origin/*` refs for the two template branches,
+even if the local branches have newer commits. It falls back to a local branch
+only when its remote ref is absent. Run `git fetch origin` before testing to
+pick up the latest pushed commits.
 
 To use another Python for generated projects:
 
@@ -73,23 +75,43 @@ use the test runner's Python.
 </details>
 
 <details>
-<summary>Test uncommitted templates and work across branches</summary>
+<summary>Test local template changes</summary>
 
-The two independent template branches are `installable_imrad_project_cookiecutter`
-and `imrad_project_cookiecutter`. They are not feature branches to merge into
-`main`, which holds shared documentation and tests.
+To test uncommitted edits or commits you have not pushed, run pytest from
+your `main` checkout using the test environment created above. Set
+`PROJECT_TEST_SOURCES` to a directory containing both template working
+copies, either as subdirectories or symlinks named after their branches.
 
-To test uncommitted work, set `PROJECT_TEST_SOURCES` to a directory containing
-one subdirectory or symlink per template, named exactly like its branch:
+```text
+template-sources/
+├── imrad_project_cookiecutter/
+└── installable_imrad_project_cookiecutter/
+```
 
 ```bash
 PROJECT_TEST_SOURCES=/absolute/path/to/template-sources /tmp/data-science-project-tests/bin/python -m pytest -v tests
 ```
 
-Create the test environment using the local instructions above first. Sources
-are copied to temporary directories before testing.
+The suite copies both templates to temporary directories before testing.
 
-When checking out local template branches, configure tracking:
+</details>
+
+<details>
+<summary>Work across branches</summary>
+
+Keep the two template branches independent. Do not merge them into `main`,
+which holds shared documentation, tests, and CI.
+
+In a fresh clone, create local branches that track the remote templates.
+These commands leave `main` checked out.
+
+```bash
+git branch --track installable_imrad_project_cookiecutter origin/installable_imrad_project_cookiecutter
+git branch --track imrad_project_cookiecutter origin/imrad_project_cookiecutter
+```
+
+If the local branches already exist but lack upstreams, configure tracking
+instead.
 
 ```bash
 git branch --set-upstream-to=origin/installable_imrad_project_cookiecutter installable_imrad_project_cookiecutter

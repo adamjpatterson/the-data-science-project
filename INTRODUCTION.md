@@ -112,7 +112,9 @@ The form lets you configure the project directory, Python package, repository UR
     Choose from [1/2] (1):
 ```
 
-Press Enter to accept each displayed default or enter a custom value. Project directory names may contain dashes, such as `my-study`. Use a valid Python import name for the package, such as `my_study`.
+Press Enter to accept each displayed default or enter a custom value. Project directory names may contain dashes, such as `my-study`.
+
+The package name serves as both the Python import name and the [distribution name](https://packaging.python.org/en/latest/specifications/name-normalization/). Choose a name like `my_study` that starts with an ASCII letter and ends with a letter or digit. Use only ASCII letters, digits, and underscores. Avoid Python keywords.
 
 #### Optional utilities module
 
